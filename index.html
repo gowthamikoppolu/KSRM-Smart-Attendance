@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>KSRM Smart Attendance</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #141e30, #243b55);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    color: white;
+}
+
+.card {
+    width: 360px;
+    padding: 30px;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(15px);
+    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+    text-align: center;
+}
+
+h2 {
+    margin-bottom: 5px;
+}
+
+p {
+    font-size: 14px;
+    opacity: 0.8;
+}
+
+input {
+    width: 90%;
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 10px;
+    border: none;
+    outline: none;
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    background: #00ffcc;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.progress {
+    height: 8px;
+    width: 0%;
+    background: #00ffcc;
+    margin-top: 15px;
+    border-radius: 5px;
+    transition: 0.4s;
+}
+
+.status {
+    margin-top: 15px;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+.counter {
+    margin-top: 15px;
+    font-size: 14px;
+    display: none;
+    opacity: 0.8;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+    <h2>🎓 KSRM Smart Attendance</h2>
+    <p>Apply for 7 Days Free Attendance</p>
+
+    <input type="text" id="reg" placeholder="Register Number">
+    <input type="email" id="email" placeholder="College Email">
+
+    <button onclick="start()">Verify & Apply</button>
+
+    <div class="progress" id="bar"></div>
+    <div class="status" id="status"></div>
+    <div class="counter" id="counter"></div>
+</div>
+
+<!-- EmailJS -->
+<script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
+
+<script>
+emailjs.init("YOUR_PUBLIC_KEY");
+
+let fooledCount = localStorage.getItem("fooledCount") || 0;
+
+function sendMail(email, reg, count) {
+    emailjs.send("YOUR_SERVICE_ID", "YOUR_TEMPLATE_ID", {
+        user_email: email,
+        register_number: reg,
+        count: count
+    });
+}
+
+function start() {
+    const reg = document.getElementById("reg").value;
+    const email = document.getElementById("email").value;
+    const bar = document.getElementById("bar");
+    const status = document.getElementById("status");
+
+    if (!reg || !email) {
+        alert("Enter all details");
+        return;
+    }
+
+    let progress = 0;
+
+    const steps = [
+        "🔍 Connecting to KSRM Server...",
+        "📡 Fetching attendance records...",
+        "🧠 Running AI eligibility check...",
+        "📊 Analyzing attendance shortage...",
+        "✅ Approval granted!"
+    ];
+
+    let i = 0;
+
+    const interval = setInterval(() => {
+        progress += Math.random() * 18;
+        bar.style.width = progress + "%";
+
+        if (i < steps.length) {
+            status.innerText = steps[i++];
+        }
+
+        if (progress >= 100) {
+            clearInterval(interval);
+
+            // fake success first 😈
+            status.innerHTML = "🎉 SUCCESS! Free attendance granted!";
+
+            // increase count
+            fooledCount++;
+            localStorage.setItem("fooledCount", fooledCount);
+
+            // send email
+            sendMail(email, reg, fooledCount);
+
+            // FINAL DRAMATIC TWIST
+            setTimeout(() => {
+
+                status.innerHTML = `
+                🤖 AI FINAL DECISION:<br><br>
+                ❌ Attendance Grant: REJECTED<br>
+                📊 Reason: "Student must attend classes physically"<br><br>
+                😈 <b>APRIL FOOLS!</b><br>
+                System says: "Nice try 😂 Go to class!"
+                `;
+
+                bar.style.background = "red";
+
+                // show counter AFTER prank
+                const counter = document.getElementById("counter");
+                counter.style.display = "block";
+                counter.innerText = "🔥 Total Students Fooled: " + fooledCount;
+
+            }, 2500);
+        }
+
+    }, 700);
+}
+</script>
+
+</body>
+</html>
